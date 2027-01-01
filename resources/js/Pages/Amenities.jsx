@@ -337,10 +337,11 @@ export default function Amenities() {
     return (
         <>
             <Head>
-                <title>The Essentials Made Exceptional · Amenities at The 900</title>
+                <title>Amenities: Rooftop Deck, Gym & More | The 900 Koreatown</title>
                 <meta
+                    head-key="description"
                     name="description"
-                    content="At The 900, the amenities are tailor-made living essentials designed to complement your modern life on the go. Coworking, fitness center, and lush roof deck."
+                    content="Rooftop deck, fitness center, coworking space, BBQ area and secured access. Explore the amenities at The 900 apartments in Koreatown, LA."
                 />
             </Head>
             <Navbar />

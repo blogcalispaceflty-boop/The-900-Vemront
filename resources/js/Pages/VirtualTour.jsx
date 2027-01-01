@@ -7,7 +7,14 @@ import Navbar from "../Layouts/Navbar";
 const VirtualTour = () => {
     return (
         <>
-            <Head title="Virtual Tour | The 900" />
+            <Head>
+                <title>Virtual Tour | The 900 Apartments in Koreatown LA</title>
+                <meta
+                    head-key="description"
+                    name="description"
+                    content="Take a virtual tour of The 900 apartments in Koreatown, Los Angeles. See the layouts and finishes online before you visit in person."
+                />
+            </Head>
 
             <div className="min-h-screen bg-dark-600 text-white">
                 <Navbar />

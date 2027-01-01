@@ -152,10 +152,11 @@ export default function Contact() {
     return (
         <>
             <Head>
-                <title>Contact Us · The 900 Residences Koreatown LA</title>
+                <title>Contact & Schedule a Tour | The 900 Koreatown LA</title>
                 <meta
+                    head-key="description"
                     name="description"
-                    content="Connect with The 900 Residences leasing office in Koreatown, Los Angeles. Schedule a private tour or inquire about luxury apartments."
+                    content="Tour The 900 at 2880 James M Wood Blvd, Los Angeles, CA 90006. Open Monday to Friday, weekends by appointment. Call 213-900-0900."
                 />
             </Head>
 

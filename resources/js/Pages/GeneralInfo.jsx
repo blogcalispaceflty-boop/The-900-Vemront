@@ -112,10 +112,11 @@ const GeneralInfo = () => {
     return (
         <>
             <Head>
-                <title>General Information & Resident Policies · The 900 Residences</title>
+                <title>Pet Policy, Parking, Fees & Leasing | The 900 LA</title>
                 <meta
+                    head-key="description"
                     name="description"
-                    content="Essential information for future and current residents of The 900 Residences: leasing hours, deposits, pet policies, parking, and fees."
+                    content="Leasing details for The 900 in Koreatown: lease terms, deposits, application fee, pet policy, garage parking and EV charging."
                 />
             </Head>
             <Navbar />

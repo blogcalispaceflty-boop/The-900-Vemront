@@ -281,10 +281,11 @@ export default function Gallery() {
     return (
         <>
             <Head>
-                <title>Gallery · The 900 Residences Koreatown LA</title>
+                <title>Photo Gallery | The 900 Apartments, Koreatown LA</title>
                 <meta
+                    head-key="description"
                     name="description"
-                    content="Visual gallery of luxury residences, rooftop skyline lounge, and amenities at The 900 Residences in Koreatown, Los Angeles."
+                    content="Browse photos of apartment interiors, the rooftop and shared spaces at The 900, located at 2880 James M Wood Blvd in Los Angeles."
                 />
             </Head>
             <Navbar />
@@ -335,18 +336,16 @@ export default function Gallery() {
                                         onClick={() => setActiveCategory(cat.id)}
                                         aria-pressed={isActive}
                                         aria-label={`Filter by ${cat.label} (${count} photos)`}
-                                        className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 backdrop-blur-md cursor-pointer ${
-                                            isActive
+                                        className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 backdrop-blur-md cursor-pointer ${isActive
                                                 ? "bg-[#c77950] text-white shadow-[0_4px_18px_rgba(199,121,80,0.5)] border border-[#c77950] scale-105"
                                                 : "bg-white/90 text-[#1a1f2c] hover:bg-white hover:text-[#c77950] border border-[#d6d8e5] backdrop-blur-md"
-                                        }`}
+                                            }`}
                                     >
                                         <Icon size={13} className={isActive ? "text-white" : "text-[#c77950]"} />
                                         <span>{cat.label}</span>
                                         <span
-                                            className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                                                isActive ? "bg-white/25 text-white" : "bg-[#1a1f2c]/5 text-[#5a627a]"
-                                            }`}
+                                            className={`text-[10px] px-1.5 py-0.2 rounded-full ${isActive ? "bg-white/25 text-white" : "bg-[#1a1f2c]/5 text-[#5a627a]"
+                                                }`}
                                         >
                                             {count}
                                         </span>
@@ -393,9 +392,8 @@ export default function Gallery() {
                                             loading="lazy"
                                             decoding="async"
                                             onLoad={() => setLoaded((prev) => ({ ...prev, [photo.id]: true }))}
-                                            className={`w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-106 ${
-                                                isLoaded ? "opacity-100" : "opacity-0"
-                                            }`}
+                                            className={`w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-106 ${isLoaded ? "opacity-100" : "opacity-0"
+                                                }`}
                                         />
                                     </div>
 
@@ -534,9 +532,8 @@ export default function Gallery() {
                                         transform: `scale(${zoomLevel})`,
                                         transition: "transform 0.25s ease-out",
                                     }}
-                                    className={`max-h-[64vh] sm:max-h-[72vh] w-auto max-w-full object-contain rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.8)] border border-white/10 select-none ${
-                                        zoomLevel > 1 ? "cursor-zoom-out" : "cursor-zoom-in"
-                                    }`}
+                                    className={`max-h-[64vh] sm:max-h-[72vh] w-auto max-w-full object-contain rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.8)] border border-white/10 select-none ${zoomLevel > 1 ? "cursor-zoom-out" : "cursor-zoom-in"
+                                        }`}
                                 />
                             </div>
 
@@ -568,11 +565,10 @@ export default function Gallery() {
                                         key={item.id || idx}
                                         type="button"
                                         onClick={() => setLightboxIndex(idx)}
-                                        className={`relative shrink-0 w-10 h-10 rounded-full overflow-hidden transition-all cursor-pointer ${
-                                            lightboxIndex === idx
+                                        className={`relative shrink-0 w-10 h-10 rounded-full overflow-hidden transition-all cursor-pointer ${lightboxIndex === idx
                                                 ? "ring-2 ring-[#c77950] scale-110 opacity-100 shadow-md"
                                                 : "opacity-40 hover:opacity-100"
-                                        }`}
+                                            }`}
                                     >
                                         <img
                                             src={item.src}

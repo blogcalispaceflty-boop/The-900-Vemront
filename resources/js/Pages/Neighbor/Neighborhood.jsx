@@ -130,10 +130,11 @@ export default function Neighborhood() {
     return (
         <>
             <Head>
-                <title>Koreatown Neighborhood · The 900 Residences LA</title>
+                <title>Koreatown Neighborhood Guide | The 900 Apartments LA</title>
                 <meta
+                    head-key="description"
                     name="description"
-                    content="Discover the vibrant Koreatown neighborhood surrounding The 900 Residences. Walking distance to Metro, K-BBQ, Chapman Plaza, and DTLA access."
+                    content="Live near Koreatown dining, Chapman Plaza and the Wilshire/Vermont Metro station. See what is close to The 900 in Los Angeles."
                 />
             </Head>
             <Navbar />

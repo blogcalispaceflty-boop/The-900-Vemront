@@ -60,10 +60,11 @@ const Availability = () => {
     return (
         <>
             <Head>
-                <title>Floor Plans & Availability · The 900 Residences Koreatown</title>
+                <title>Floor Plans & Availability | The 900 Koreatown LA</title>
                 <meta
+                    head-key="description"
                     name="description"
-                    content="Explore available designer studio, 1 & 2-bedroom luxury apartments at The 900 Residences in Koreatown, Los Angeles. Interactive 3D Sightmap."
+                    content="See available studio, 1 and 2-bedroom apartments at The 900 in Koreatown, Los Angeles. Compare floor plans and apply online."
                 />
             </Head>
             <Navbar />

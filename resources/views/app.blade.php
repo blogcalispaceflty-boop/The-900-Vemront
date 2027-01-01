@@ -1,3 +1,25 @@
+@php
+    $seoPath = '/' . ltrim(request()->path(), '/');
+    if ($seoPath === '//') {
+        $seoPath = '/';
+    }
+    $seoPages = config('seo.pages', []);
+    $seoDefault = config('seo.default', []);
+    $seo = $seoPages[$seoPath] ?? null;
+    if (!$seo) {
+        foreach ($seoPages as $path => $meta) {
+            if (strcasecmp($path, $seoPath) === 0) {
+                $seo = $meta;
+                break;
+            }
+        }
+    }
+    $seoTitle = $seo['title'] ?? ($seoDefault['title'] ?? config('app.name', 'The 900'));
+    $seoDescription = $seo['description'] ?? ($seoDefault['description'] ?? '');
+    $seoBaseUrl = rtrim(config('seo.url', url('/')), '/');
+    $seoCanonical = $seoPath === '/' ? $seoBaseUrl . '/' : $seoBaseUrl . $seoPath;
+    $seoImage = config('seo.image');
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
@@ -5,18 +27,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title inertia>{{ config('app.name', 'The 900') }}</title>
+    <title inertia>{{ $seoTitle }}</title>
     <!-- <link rel="icon" type="image/x-icon" href="/img/the900_logo-black.svg"> -->
     <link rel="icon" type="image/x-icon" href="/img/the900_logo-golden.svg">
 
     <!-- SEO Meta Directives & Open Graph Defaults -->
+    @if($seoDescription)
+    <meta name="description" content="{{ $seoDescription }}" inertia="description">
+    @endif
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-    <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="canonical" href="{{ $seoCanonical }}">
     <meta property="og:locale" content="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <meta property="og:site_name" content="{{ config('app.name', 'The 900 Residences') }}">
+    <meta property="og:site_name" content="{{ config('app.name', 'The 900') }}">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:title" content="{{ $seoTitle }}" inertia="og:title">
+    @if($seoDescription)
+    <meta property="og:description" content="{{ $seoDescription }}" inertia="og:description">
+    @endif
+    <meta property="og:url" content="{{ $seoCanonical }}">
+    @if($seoImage)
+    <meta property="og:image" content="{{ $seoImage }}">
+    @endif
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $seoTitle }}" inertia="twitter:title">
+    @if($seoDescription)
+    <meta name="twitter:description" content="{{ $seoDescription }}" inertia="twitter:description">
+    @endif
+
+    @include('seo.schema')
 
     <!-- Performance & Preconnect (SEO / Core Web Vitals Optimization) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

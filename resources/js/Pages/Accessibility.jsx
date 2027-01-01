@@ -107,10 +107,11 @@ function AccessibilityStatement() {
     return (
         <>
             <Head>
-                <title>Accessibility Statement · The 900 Residences Koreatown LA</title>
+                <title>Accessibility Statement | The 900 Apartments</title>
                 <meta
+                    head-key="description"
                     name="description"
-                    content="The 900 Residences commitment to digital accessibility, WCAG 2.1 standards, assistive navigation, and inclusive resident experiences."
+                    content="How The 900 Apartments supports digital accessibility, and how to contact us if you need help using this website."
                 />
             </Head>
             <Navbar />
