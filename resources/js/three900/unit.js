@@ -90,10 +90,11 @@ function straightWalls(src, W, H) {
 export const WALL_H = 0.62;
 
 export class UnitModel {
-  constructor(renderer) {
+  constructor(renderer, aspect = 1, base = '/Home/3d/plans/') {
+    this.base = base;
     this.renderer = renderer;
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 0.1, 200);
+    this.camera = new THREE.PerspectiveCamera(34, aspect, 0.1, 200);
     this.controls = new OrbitControls(this.camera, renderer.domElement);
     Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.08, enablePan: false, minDistance: 5, maxDistance: 26,
       maxPolarAngle: Math.PI * 0.42, rotateSpeed: 0.6, autoRotateSpeed: 0.35 });
@@ -116,9 +117,10 @@ export class UnitModel {
   }
 
   async load(planKey) {
+    this.group.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose?.(); });
     this.group.clear();
     this.planKey = planKey;
-    const [img, himg] = await Promise.all([loadImage(`assets/plans/${planKey}_cut.png`), loadImage(`assets/plans/${planKey}_h.png`)]);
+    const [img, himg] = await Promise.all([loadImage(`${this.base}${planKey}_cut.webp`), loadImage(`${this.base}${planKey}_h.png`)]);
     const iw = img.width, ih = img.height;
     const P = 10 / Math.max(iw, ih);           // model ~10 units across
     this.W = iw * P; this.H = ih * P;

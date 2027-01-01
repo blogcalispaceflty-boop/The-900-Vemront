@@ -2,10 +2,11 @@
 // THE 900 — Koreatown around the building: sky, streets, neighbours, trees, cars
 // ---------------------------------------------------------------------------
 import * as THREE from './vendor/three.module.js';
+import { buildMarket, MARKET } from './market.js';
 import { Geo, col, rng, asphaltMap, concreteMap, groundMap, cityMap, roofMap, tileMap, leafMap, fanMap, stuccoMap } from './kit.js';
 
 export const SUN = new THREE.Vector3(-0.72, 0.52, -0.56).normalize();      // late-afternoon summer sun, WNW
-const HAZE = '#e3e5e2', GLOW = 1.55;
+const HAZE = '#cad9e8', GLOW = 1.34;
 const M = THREE.MeshStandardMaterial;
 
 const SKY = `
@@ -15,7 +16,7 @@ const SKY = `
   float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a * ns(p); p = p * 2.03 + 7.1; a *= .5; } return s; }
   void main(){
     vec3 d = normalize(vD); float y = max(d.y, 0.0), s = max(dot(d, sun), 0.0);
-    vec3 c = mix(haze, mix(vec3(0.13, 0.33, 0.70), vec3(0.34, 0.42, 0.52), env), pow(smoothstep(0.0, 0.62, y), 0.6));
+    vec3 c = mix(haze, mix(vec3(0.11, 0.33, 0.74), vec3(0.34, 0.42, 0.52), env), pow(smoothstep(0.0, mix(0.27, 0.62, env), y), 0.62));
     vec2 q = d.xz / (y + 0.16); float cl = smoothstep(0.5, 0.86, fbm(q * vec2(0.9, 2.3) + 3.0)) * smoothstep(0.02, 0.3, y);
     c = mix(c, vec3(0.95, 0.94, 0.93), cl * 0.5);
     c += vec3(1.0, 0.72, 0.42) * (pow(s, 6.0) * 0.28 + pow(s, 60.0) * 0.5) + vec3(1.0, 0.86, 0.66) * pow(s, 900.0) * mix(3.0, 0.0, env);
@@ -41,10 +42,10 @@ export function makeSky(scene, renderer) {
 
 // ---------- foliage ----------
 function treeGeo(seed, squash = 0.82, cards = 300, big = 1) {
-  const g = new Geo(), r = rng(seed), blobs = Array.from({ length: 7 }, () => [(r() - 0.5) * 1.75, (r() - 0.5) * 1.15, (r() - 0.5) * 1.75, 0.38 + r() * 0.36]);
+  const g = new Geo(), r = rng(seed), blobs = Array.from({ length: 15 }, () => { const a = r() * 6.283, d = Math.sqrt(r()) * 0.95; return [Math.cos(a) * d, (r() - 0.45) * 1.3 * (1.15 - d * 0.5), Math.sin(a) * d, 0.24 + r() * 0.3]; });
   for (let i = 0; i < cards; i++) {
-    const b = blobs[i % 7], a = r() * 6.283, e = Math.acos(1 - 1.75 * r()), rr = b[3] * (0.72 + r() * 0.3), d = [Math.sin(e) * Math.cos(a), Math.cos(e), Math.sin(e) * Math.sin(a)];
-    const c = [b[0] + d[0] * rr, (b[1] + d[1] * rr) * squash, b[2] + d[2] * rr], s = (0.19 + r() * 0.14) * big;
+    const b = blobs[i % 15], a = r() * 6.283, e = Math.acos(1 - 1.75 * r()), rr = b[3] * (0.45 + Math.sqrt(r()) * 0.95), d = [Math.sin(e) * Math.cos(a), Math.cos(e), Math.sin(e) * Math.sin(a)];
+    const c = [b[0] + d[0] * rr, (b[1] + d[1] * rr) * squash, b[2] + d[2] * rr], s = (0.15 + r() * 0.15) * big;
     const U = new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).normalize(), D = new THREE.Vector3(...d).multiplyScalar(0.8).add(new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5)).normalize(), V = U.clone().cross(D).normalize(), T = D.clone().cross(V);
     const P = (x, y) => [c[0] + V.x * x * s + T.x * y * s, c[1] + V.y * x * s + T.y * y * s, c[2] + V.z * x * s + T.z * y * s];
     const n = new THREE.Vector3(c[0], c[1] + 0.25, c[2]).normalize(), sh = 0.42 + 0.72 * Math.min(1, Math.hypot(...c) / 1.25) * (0.68 + 0.32 * (c[1] + 0.6)) ;
@@ -90,7 +91,7 @@ function carGeo() {
   return [body.geometry(), glass.geometry(), dark.geometry()];
 }
 
-export function buildContext(scene) {
+export function buildContext(scene, lite = false) {
   const r = rng(2027), q0 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
   const rectIn = (x, z, a) => x > a[0] && x < a[1] && z > a[2] && z < a[3];
 
@@ -174,8 +175,9 @@ export function buildContext(scene) {
       }
     }
   }
-  // across James M Wood: the market and its rooftop parking seen in the film
-  lot(-36, -50, 2, -28, 0.55); block(4, -58, 34, -27.5, 3.6, '#e6e3dc', shop); block(-37, -66, 0, -53, 3.4, '#d9d3c6', shop); block(38, -44, 56, -27, 4.2, '#efe9da'); block(58, -50, 69, -27, 6.1, '#d8c8ac');
+  // across James M Wood: El Super with its rooftop parking, then the small hotel next door
+  const market = buildMarket(); scene.add(market.group); solid.push([MARKET.x1, MARKET.x2, MARKET.z1, MARKET.z2]);
+  lot(18, -55, 36, -40.5, 0.5); block(20.5, -38.5, 36.5, -28, 6.1, '#f1efe9'); block(-37, -70, -4, -57, 3.4, '#d9d3c6', shop); block(-2, -70, 16, -57, 4.2, '#e6e3dc'); block(38, -44, 56, -27, 4.2, '#efe9da'); block(58, -50, 69, -27, 6.1, '#d8c8ac');
   // neighbours on THE 900's block: yellow walk-up + craftsman houses to the east, low shops to the south-west
   block(41, 2, 53, 26, 4.2, '#e9d79a'); house(40, -12, 47, -3); house(50, -12.5, 57, -2); house(60, -12, 68, -3); block(56, 2, 69, 13, 4.2, '#ece7dc'); house(58, 16, 68, 26);
   block(-36, 17.5, -20, 26.5, 3.2, '#dcd3c2', shop); lot(-18, 17.5, 6, 26, 0.6); block(8, 17, 36, 26.5, 4.2, '#eee6d6');
@@ -183,6 +185,8 @@ export function buildContext(scene) {
   for (const a of [[2, 37.5, 26, 44, 4.4, 1.7], [-6, 38.5, 2, 43, 3, 1.1], [10, 36.6, 15, 39, 5.3, 1.3]]) { body(apt, a[0], a[1], a[2], a[3], a[4], '#efe3c4', 2.1, 2.1); hip(a[0], a[1], a[2], a[3], a[4], a[5], '#8e3b28'); }
   trees.push([33, 40, 2.9], [37, 43, 2.4], [29, 46, 2.0], [41, 31.5, 1.7]);
 
+  // paved frontage on both streets, and the asphalt lot behind the corner
+  flat(walk, -41, -15.9, 36, 14.6, 0.108, 0.26); flat(pave, -41.5, 14.6, 38, 29, 0.112, 1 / 7);
   // courtyard, drive and planting of THE 900
   flat(pave, 5.2, -15.2, 22.3, 2, 0.115, 1 / 7, '#cfcdc8'); for (let i = 0; i < 9; i++) { flat(paint, 6 + i * 1.62, -2.9, 6.05 + i * 1.62, 0.2, 0.12, 1, '#dedcd5'); if (i < 8 && r() < 0.7) cars.push([6.83 + i * 1.62, -1.3, Math.PI / 2, 0.115]); }
   plain.box(16, 0.1, -12.5, 22, 0.75, -6, col('#e9e7e2'), 0.125, 'xXzZY'); flat(ground, 16.2, -12.3, 21.8, -6.2, 0.76, 1 / 26, '#6b6a48');
@@ -209,15 +213,19 @@ export function buildContext(scene) {
   const clear = (t) => !rectIn(t[0], t[1], [-38.5, 34.5, -13.6, 14.5]) || t[2] < 0.6;
   const inRoad = (x, z) => NS.some(([a, w]) => Math.abs(x - a) < w / 2) || EW.some(([a, w]) => Math.abs(z - a) < w / 2);
   const ok = (t) => clear(t) && !inRoad(t[0], t[1]) && (t[2] > 1.5 || !solid.some((s) => rectIn(t[0], t[1], s)));
+  // street trees, not palms, right beside The 900 (as in the street photo)
+  const beside = (t) => rectIn(t[0], t[1], [-80, 50, -66, 30]), reach = lite ? 125 : 175, seen = (t) => Math.hypot(t[0], t[1]) < reach;
+  pal.filter(beside).forEach((t) => trees.push([t[0], t[1], 0.72]));
+  pal.splice(0, pal.length, ...pal.filter((t) => !beside(t) && seen(t))); trees.splice(0, trees.length, ...trees.filter((t) => seen(t) && !(t[0] < -36 && t[0] > -41 && Math.abs(t[1]) < 15.5))); trees.push([-39.3, 13.5, 0.62]);      // the Vermont front stays open, as it is
   const T = trees.filter(ok).map((t) => [...t.slice(0, 3), r(), r(), t[3]]), Pm = pal.filter(ok).map((t) => [...t, r(), r()]);
   const leaf = leafMap(), fan = fanMap(), lm = new M({ map: leaf, alphaTest: 0.4, alphaToCoverage: true, vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }), fm = new M({ map: fan, alphaTest: 0.35, alphaToCoverage: true, vertexColors: true, roughness: 0.7, side: THREE.DoubleSide });
   const dm = (map) => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.4, side: THREE.DoubleSide });
   const bark = new M({ color: '#6b5b4b', roughness: 1 });
-  [[11, 0], [57, 1]].forEach(([seed, k]) => inst(treeGeo(seed, k ? 1 : 0.8), lm, T.filter((_, i) => i % 2 === k), (o, t) => { const s = t[2] * (1.1 + t[3] * 0.5); o.position.set(t[0], (t[5] ?? 1.9) * (t[5] ? 1 : s * 0.8) + s * (t[5] ? 0.3 : 0.65), t[1]); o.rotation.y = t[4] * 6.28; o.scale.setScalar(s * 1.15); },
-    (t) => new THREE.Color().setHSL(0.13 + t[3] * 0.09, 0.2 + t[4] * 0.14, 0.42 + t[4] * 0.2), dm(leaf), treeGeo(seed, k ? 1 : 0.8, 70, 2)));
-  inst(trunkGeo(), bark, T.filter((t) => !t[5]), (o, t) => { const s = t[2] * (1.1 + t[3] * 0.5); o.position.set(t[0], 0, t[1]); o.scale.set(s * 1.3, 2.0 * s, s * 1.3); });
+  [[11, 0], [57, 1]].forEach(([seed, k]) => inst(treeGeo(seed, k ? 1 : 0.8, lite ? 300 : 420, 1.25), lm, T.filter((_, i) => i % 2 === k), (o, t) => { const s = t[2] * (1.1 + t[3] * 0.5); o.position.set(t[0], (t[5] ?? 1.9) * (t[5] ? 1 : s * 0.8) + s * (t[5] ? 0.3 : 0.65), t[1]); o.rotation.y = t[4] * 6.28; o.scale.setScalar(s * 1.15); },
+    (t) => new THREE.Color().setHSL(0.15 + t[3] * 0.07, 0.1 + t[4] * 0.1, 0.36 + t[4] * 0.16), dm(leaf), treeGeo(seed, k ? 1 : 0.8, 46, 2.3)));
+  inst(trunkGeo(), bark, T.filter((t) => !t[5]), (o, t) => { const s = t[2] * (1.1 + t[3] * 0.5); o.position.set(t[0], 0, t[1]); o.scale.set(s * 0.72, 2.1 * s, s * 0.72); });
   const ph = (t) => (8.5 + t[3] * 6) * t[2];
-  inst(palmCrown(), fm, Pm, (o, t) => { o.position.set(t[0] + Math.sin(2.2) * 0.12, ph(t) - 0.05, t[1]); o.rotation.y = t[4] * 6.28; o.rotation.order = 'YXZ'; o.scale.setScalar(0.95 + t[4] * 0.35); o.userData = 0; }, (t) => new THREE.Color().setHSL(0.13 + t[4] * 0.05, 0.22, 0.56 + t[3] * 0.18), dm(fan), palmCrown(15, 2));
+  inst(palmCrown(), fm, Pm, (o, t) => { o.position.set(t[0] + Math.sin(2.2) * 0.12, ph(t) - 0.05, t[1]); o.rotation.y = t[4] * 6.28; o.rotation.order = 'YXZ'; o.scale.setScalar(0.95 + t[4] * 0.35); o.userData = 0; }, (t) => new THREE.Color().setHSL(0.13 + t[4] * 0.05, 0.22, 0.56 + t[3] * 0.18), dm(fan), palmCrown(13, 1));
   inst(trunkGeo(), new M({ color: '#83725f', roughness: 1 }), Pm, (o, t) => { o.position.set(t[0], 0, t[1]); o.scale.set(1, ph(t), 1); });
 
   // traffic + kerbside parking
@@ -225,9 +233,12 @@ export function buildContext(scene) {
   zs.forEach(([z, d]) => { if (Math.abs(z) > 240) return; for (let x = -230; x < 230; x += 3.5) { if (NS.some(([a, w]) => Math.abs(x - a) < w / 2 + 2.6)) continue; for (const s of [-1, 1]) { if (r() < 0.5 && !(z === -19.6 && s > 0 && x > 4 && x < 24)) cars.push([x, z + s * (d / 2 - 0.68), s > 0 ? 0 : Math.PI, 0.005]); if (r() < 0.08) cars.push([x + r(), z + s * 1.1, s > 0 ? 0 : Math.PI, 0.005]); } } });
   const paints = ['#f2f2f0', '#eceded', '#f5f5f3', '#b9bcbf', '#8d9194', '#1a1b1d', '#25282b', '#101113', '#5a5e62', '#6d1a18', '#1f3350', '#3c4a44', '#a99f8c'], [cb, cg, cd] = carGeo();
   const pc = (o, t) => { o.position.set(t[0], t[3], t[1]); o.rotation.y = t[2]; o.scale.setScalar(0.98); };
-  cars.splice(0, cars.length, ...cars.filter((c) => Math.hypot(c[0], c[1]) < 190));
+  cars.splice(0, cars.length, ...cars.filter((c) => Math.hypot(c[0], c[1]) < (lite ? 95 : 140)));
   cars.forEach((c) => c.push(paints[Math.floor(r() * paints.length)]));
   inst(cb, new M({ roughness: 0.28, metalness: 0.25, envMapIntensity: 1.1, side: THREE.DoubleSide }), cars, pc, (t) => col(t[4])); inst(cg, new M({ color: '#0e1214', roughness: 0.05, metalness: 0.3, envMapIntensity: 1.4, side: THREE.DoubleSide }), cars, pc); inst(cd, new M({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }), cars.filter((c) => Math.hypot(c[0], c[1]) < 120), pc);
+
+  const mc = market.cars; mc.forEach((c) => c.push(paints[Math.floor(r() * 9)]));
+  [[cb, new M({ roughness: 0.28, metalness: 0.25, envMapIntensity: 1.1, side: THREE.DoubleSide }), (t) => col(t[4])], [cg, new M({ color: '#0e1214', roughness: 0.05, metalness: 0.3, envMapIntensity: 1.4, side: THREE.DoubleSide })], [cd, new M({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide })]].forEach(([g, m, c], i) => market.group.add(one(g, m, mc, pc, c, null, i === 0)));
 
   // ---------- poles, wires, street lights ----------
   const wood = new Geo(), wires = [];
@@ -240,10 +251,14 @@ export function buildContext(scene) {
   line([-112, -88, -64, -36, -12, 12, 36, 60, 86, 112].map((x) => [x, -24.4]), true); line([-16, 4, 24].map((z) => [38, z]), false);
   const lamp = (x, z, dx, dz) => { wood.cyl(x, 0, z, 5.2, 0.07, 0.045, col('#8b8f8e'), 7); const e = [x + dx * 1.3, z + dz * 1.3]; wood.box(Math.min(x, e[0]) - 0.025, 5.15, Math.min(z, e[1]) - 0.025, Math.max(x, e[0]) + 0.025, 5.2, Math.max(z, e[1]) + 0.025, col('#8b8f8e')); wood.box(e[0] - 0.2, 5.1, e[1] - 0.2, e[0] + 0.2, 5.2, e[1] + 0.2, col('#a7aaa8')); };
   for (let x = -30; x < 72; x += 22) lamp(x, -15.2, 0, -1); for (let z = -90; z < 100; z += 20) { if (!EW.some(([a, d]) => Math.abs(z - a) < d)) { lamp(-39.5, z, -1, 0); lamp(-52.5, z + 8, 1, 0); } }
+  // traffic signals at Vermont + James M Wood
+  const head = (x, y, z, dx, dz) => { const k = col('#15181a'); wood.box(x - 0.17, y - 0.5, z - 0.17, x + 0.17, y + 0.5, z + 0.17, k); ['#b3261a', '#6b4a12', '#1f5a34'].forEach((c, i) => { const q = y + 0.3 - i * 0.3; wood.box(x + dx * 0.175 - (dz ? 0.1 : 0.01), q - 0.1, z + dz * 0.175 - (dx ? 0.1 : 0.01), x + dx * 0.175 + (dz ? 0.1 : 0.01), q + 0.1, z + dz * 0.175 + (dx ? 0.1 : 0.01), col(c)); }); };
+  const mast = (x, z, ax, az, fx, fz) => { const g = col('#8f9493'), L = 4.6; wood.cyl(x, 0.1, z, 4.5, 0.11, 0.08, g, 8); const ex = x + ax * L, ez = z + az * L; wood.box(Math.min(x, ex) - 0.04, 4.1, Math.min(z, ez) - 0.04, Math.max(x, ex) + 0.04, 4.18, Math.max(z, ez) + 0.04, g); head(ex, 4.1, ez, fx, fz); head(x + ax * 0.3, 2.4, z + az * 0.3, fx, fz); wood.box(x + ax * 2.2 - (ax ? 0.8 : 0.03), 3.6, z + az * 2.2 - (az ? 0.8 : 0.03), x + ax * 2.2 + (ax ? 0.8 : 0.03), 3.95, z + az * 2.2 + (az ? 0.8 : 0.03), col('#1f5fa8')); };
+  mast(-39.4, -14.8, 0, -1, -1, 0); mast(-52.6, -24.4, 0, 1, 1, 0); mast(-39.4, -24.6, -1, 0, 0, -1);
   add(wood, new M({ vertexColors: true, roughness: 0.85 }));
   const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wires, 3)); scene.add(new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: '#2b2b2b', transparent: true, opacity: 0.55 })));
 
   // hazy towers: Downtown to the east, Wilshire Blvd to the north
-  const tower = new Geo(); for (let i = 0; i < 34; i++) { const dt = i < 20, x = dt ? 760 + r() * 240 : -420 + r() * 900, z = dt ? -220 + r() * 380 : -620 - r() * 160, w = 14 + r() * 16, h = (dt ? 60 : 24) + r() * (dt ? 110 : 46); body(tower, x, z, x + w, z + w, h, ['#aeb7bd', '#c9c4ba', '#8f9ba3'][i % 3], 5, 4); tower.box(x, h, z, x + w, h, z + w, col('#999999'), 1, 'Y'); }
+  const tower = new Geo(); for (let i = 0; i < 34; i++) { const dt = i < 20, x = dt ? 760 + r() * 240 : -420 + r() * 900, z = dt ? -220 + r() * 380 : -620 - r() * 160, w = 14 + r() * 16, h = (dt ? 34 : 20) + r() * r() * (dt ? 96 : 40); body(tower, x, z, x + w, z + w, h, ['#6f8496', '#8b94a0', '#5d7488'][i % 3], 5, 4); tower.box(x, h, z, x + w, h, z + w, col('#999999'), 1, 'Y'); }
   add(tower, cm('apt'), { cast: false, receive: false });
 }

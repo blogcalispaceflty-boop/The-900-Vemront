@@ -15,13 +15,12 @@ export const floorBaseY = (n) => GROUND_H + (n - 2) * FLOOR_H;
 const wx = (px) => (px - 327) * S, wz = (py) => (py - 130) * S;
 
 export const COLORS = {
-  now: new THREE.Color('#3f9b88'),
-  soon: new THREE.Color('#d9705f'),
-  leased: new THREE.Color('#d6d2ca'),
-  corridor: new THREE.Color('#9d968a'),
+  plan: new THREE.Color('#c9733f'),
+  leased: new THREE.Color('#d5d6de'),
+  corridor: new THREE.Color('#9a9cab'),
   roof: new THREE.Color('#e8e6e1'),
 };
-const C = { white: '#ffffff', grey: '#565f62', orange: '#d28122', trim: '#c6cac6', dark: '#1d2021', slab: '#dddbd6', balGrey: '#6b706d', rail: '#17191a', podium: '#b9b6b0', tile: '#56585b' };
+const C = { white: '#ffffff', grey: '#34373c', orange: '#cc7526', trim: '#eceeec', dark: '#17191c', slab: '#dddbd6', balGrey: '#6b706d', rail: '#17191a', podium: '#b9b6b0', tile: '#4b4d52' };
 
 // ---------- floor plates ----------
 // rectangles relative to the plate origin; floors 5-6 are snapped to 2-4 so walls stack cleanly
@@ -121,7 +120,7 @@ function facade(G, F, y0, H, items, tint, rnd, zones = []) {
     if (q.k === 'win') wbox(G.trim, F, s1 - 0.03, s2 + 0.03, y1 - 0.035, y1, -0.05, 0.035, col(C.slab));
     const style = rnd() < 0.42 ? 0 : 1 + Math.floor(rnd() * 7);
     for (let i = 0; i < n; i++) {
-      const k = q.k === 'store' ? [0, 7][i % 2] : door ? [0, 7, 3, 5][Math.floor(rnd() * 4)] : style, u = (k % 4) / 4, v = k < 4 ? 0.5 : 0, e = 0.004;
+      const k = q.k === 'store' ? [6, 6, 0][(i + Math.round(s1 * 3)) % 3] : door ? [0, 7, 3, 5][Math.floor(rnd() * 4)] : style, u = (k % 4) / 4, v = k < 4 ? 0.5 : 0, e = 0.004;
       const nx = F.n[0] + (rnd() - 0.5) * 0.05, ny = (rnd() - 0.5) * 0.04, nz = F.n[2] + (rnd() - 0.5) * 0.05, l = Math.hypot(nx, ny, nz);
       G.glass.quad(a(s1 + i * lw, y1, D + 0.012), a(s1 + (i + 1) * lw, y1, D + 0.012), a(s1 + (i + 1) * lw, y2, D + 0.012), a(s1 + i * lw, y2, D + 0.012),
         [u + e, v + e, u + 0.25 - e, v + e, u + 0.25 - e, v + 0.5 - e, u + e, v + 0.5 - e], col('#ffffff'), [nx / l, ny / l, nz / l]);
@@ -131,7 +130,7 @@ function facade(G, F, y0, H, items, tint, rnd, zones = []) {
 
 function balcony(G, F, s, w, y0, kind, depth = 0.95) {
   const s2 = s + w, body = kind === 'grey' ? col(C.balGrey) : col('#f1f0ec'), rail = col(C.rail);
-  wbox(G.trim, F, s, s2, y0 - 0.12, y0 + 0.03, 0, depth, kind === 'glass' ? col('#c9c8c3') : body);
+  wbox(G.trim, F, s, s2, y0 - (kind === 'glass' ? 0.27 : 0.12), y0 + 0.03, 0, depth, kind === 'glass' ? col('#f4f3f0') : body);      // glass balconies have a deep white edge
   wbox(G.trim, F, s + 0.05, s2 - 0.05, y0 + 0.03, y0 + 0.034, 0, depth - 0.06, col('#7f8584'));       // deck coating
   const top = y0 + 0.68;
   if (kind === 'glass') {
@@ -225,7 +224,8 @@ function podiumDesign(run, F) {
 }
 
 export class Building {
-  constructor(renderer) {
+  constructor(renderer, { shadow = 4096, lite = false } = {}) {
+    this.shadow = shadow; this.lite = lite;
     this.scene = new THREE.Scene();
     this.floors = new Map(); this.unitMeshes = [];
     this.hoveredFloor = null; this.focused = null; this.hovered = null;
@@ -237,16 +237,16 @@ export class Building {
   build(renderer) {
     const s = this.scene;
     makeSky(s, renderer);                                      // sky, haze and image-based light
-    const sun = new THREE.DirectionalLight('#ffdcb0', 4.3);
+    const sun = new THREE.DirectionalLight('#fff0dc', 4.2);
     sun.position.copy(SUN).multiplyScalar(150); sun.target.position.set(0, 0, 2);
-    sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+    sun.castShadow = true; sun.shadow.mapSize.set(this.shadow, this.shadow);
     Object.assign(sun.shadow.camera, { left: -78, right: 78, top: 50, bottom: -50, near: 10, far: 320 });
     sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.035; sun.shadow.radius = 1.6;
     s.add(sun, sun.target); this.sun = sun;
     this.buildPodium();
     FLOORS.forEach((f) => this.buildFloor(f));
     this.buildRoof(); this.buildDecor();
-    buildContext(s);
+    buildContext(s, this.lite);
   }
 
   mats() {
@@ -254,8 +254,8 @@ export class Building {
     return {
       wall: new M({ map: t.stucco, vertexColors: true, roughness: 0.88, emissive: '#ffb35c', emissiveIntensity: 0, side: THREE.DoubleSide }),
       trim: new M({ vertexColors: true, roughness: 0.55, metalness: 0.1 }),
-      glass: new M({ map: t.glass, emissiveMap: t.glow, emissive: '#ffffff', emissiveIntensity: 0, roughness: 0.03, metalness: 0.2, envMapIntensity: 2.1 }),
-      rail: new M({ color: '#a9c4bd', roughness: 0.04, metalness: 0.2, envMapIntensity: 1.5, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false }),
+      glass: new M({ map: t.glass, emissiveMap: t.glow, emissive: '#ffffff', emissiveIntensity: 0, roughness: 0.03, metalness: 0.3, envMapIntensity: 2.2 }),
+      rail: new M({ color: '#8fb2b8', roughness: 0.04, metalness: 0.2, envMapIntensity: 1.5, transparent: true, opacity: 0.36, side: THREE.DoubleSide, depthWrite: false }),
       cap: new M({ color: COLORS.roof.clone(), roughness: 0.9 }),
       corrTop: new M({ color: COLORS.roof.clone(), roughness: 0.9 }),
     };
@@ -409,12 +409,7 @@ export class Building {
     });
   }
 
-  floorCounts(n) {
-    const units = this.floors.get(n).userData.units.filter((u) => u.userData.info);
-    const prices = units.map((u) => u.userData.plan.price);
-    return { now: units.filter((u) => u.userData.status === 'now').length, total: units.length,
-      from: prices.length ? Math.min(...prices) : null };
-  }
+  homes(n) { return this.floors.get(n).userData.units.filter((u) => u.userData.info); }
 
   fadeGroup(g, show, gsap, dy = 26) {
     const mats = g.userData.allMats || [];

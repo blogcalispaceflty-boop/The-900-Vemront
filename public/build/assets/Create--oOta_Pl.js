@@ -1,0 +1,1 @@
+import"./rolldown-runtime-QTnfLwEv.js";import{l as e,n as t}from"./app-D1XtaUC5.js";import{t as n}from"./AuthenticatedLayout-BcC06-u3.js";import r from"./Form-C3PguVsB.js";e();var i=t();function a(){return(0,i.jsx)(n,{children:(0,i.jsx)(r,{})})}export{a as default};

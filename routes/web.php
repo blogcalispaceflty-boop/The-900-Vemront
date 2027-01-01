@@ -28,21 +28,22 @@ use App\Http\Controllers\MarqueeSettingController;
 // });
 
 Route::get('/sitemap.xml', function () {
-    $baseUrl = rtrim(config('seo.url', config('app.url')), '/');
-    $paths = array_unique(array_merge(
+    $baseUrl = rtrim(config('seo.url', url('/')), '/');
+    $paths = array_values(array_unique(array_merge(
         array_keys(config('seo.pages', [])),
         config('seo.extra', [])
-    ));
+    )));
 
-    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-    foreach ($paths as $path) {
-        $loc = $path === '/' ? $baseUrl . '/' : $baseUrl . '/' . ltrim($path, '/');
-        $xml .= "  <url>\n";
-        $xml .= '    <loc>' . e($loc) . "</loc>\n";
-        $xml .= "  </url>\n";
-    }
-    $xml .= "</urlset>\n";
+    $urls = array_map(function ($path) use ($baseUrl) {
+        $normalized = '/' . ltrim($path, '/');
+        $loc = $normalized === '/' ? $baseUrl . '/' : $baseUrl . $normalized;
+        return "  <url>\n    <loc>" . htmlspecialchars($loc, ENT_XML1, 'UTF-8') . "</loc>\n  </url>";
+    }, $paths);
+
+    $xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+        . "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"
+        . implode("\n", $urls) . "\n"
+        . "</urlset>\n";
 
     return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
 })->name('sitemap');

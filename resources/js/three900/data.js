@@ -1,63 +1,56 @@
 // ---------------------------------------------------------------------------
-// THE 900 — property data (taken from the leasing-site screenshots)
+// THE 900 — floor plates and plans (traced from the leasing-site floor plates)
 // Pixel rectangles are traced from the floor-plate screenshots, then converted
 // into 3D world units in building.js.  [x1, y1, x2, y2]
 // ---------------------------------------------------------------------------
 
-export const PROPERTY = {
-  name: 'THE 900',
-  tagline: 'Luxury Studio, 1 & 2 Bedroom Residences',
-  address: '900 S Vermont Ave · James M Wood Blvd · Koreatown, Los Angeles',
-  phone: '(213) 555-0900',
-};
-
 // Floor plans (3D renders cropped from the screenshots)
 // hotspots: u/v = position on the plan image (0..1 from top-left)
 export const PLANS = {
-  'S1-3': { beds: 0, baths: 1, sqft: 615, price: 2400, label: 'Studio',
+  'S1-3': { beds: 0, baths: 1, label: 'Studio',
     hotspots: [
       { room: 'living', u: 0.52, v: 0.18 }, { room: 'bedroom', u: 0.32, v: 0.42 },
       { room: 'kitchen', u: 0.80, v: 0.62 }, { room: 'bathroom', u: 0.27, v: 0.80 } ] },
-  'A5-1': { beds: 1, baths: 1, sqft: 690, price: 2650, label: '1 Bedroom',
+  'A5-1': { beds: 1, baths: 1, label: '1 Bedroom',
     hotspots: [
       { room: 'bedroom', u: 0.22, v: 0.26 }, { room: 'living', u: 0.74, v: 0.24 },
       { room: 'kitchen', u: 0.78, v: 0.62 }, { room: 'bathroom', u: 0.30, v: 0.82 } ] },
-  'A5-4': { beds: 1, baths: 1, sqft: 705, price: 2695, label: '1 Bedroom',
+  'A5-4': { beds: 1, baths: 1, label: '1 Bedroom',
     hotspots: [
       { room: 'living', u: 0.36, v: 0.26 }, { room: 'kitchen', u: 0.22, v: 0.62 },
       { room: 'bedroom', u: 0.76, v: 0.27 }, { room: 'bathroom', u: 0.56, v: 0.80 } ] },
-  'A5-5': { beds: 1, baths: 1, sqft: 678, price: 2620, label: '1 Bedroom + Balcony',
+  'A5-5': { beds: 1, baths: 1, label: '1 Bedroom + Balcony',
     hotspots: [
-      { room: 'balcony', u: 0.22, v: 0.06 }, { room: 'living', u: 0.30, v: 0.28 },
+      { room: 'living', u: 0.30, v: 0.28 },
       { room: 'bedroom', u: 0.72, v: 0.27 }, { room: 'kitchen', u: 0.26, v: 0.66 },
       { room: 'bathroom', u: 0.70, v: 0.84 } ] },
-  'A2-1': { beds: 1, baths: 1, sqft: 838, price: 3409, label: '1 Bedroom',
+  'A2-1': { beds: 1, baths: 1, label: '1 Bedroom',
     hotspots: [
       { room: 'bedroom', u: 0.22, v: 0.24 }, { room: 'living', u: 0.66, v: 0.22 },
       { room: 'kitchen', u: 0.62, v: 0.56 }, { room: 'bathroom', u: 0.24, v: 0.60 } ] },
-  'A2-2': { beds: 1, baths: 1, sqft: 820, price: 3295, label: '1 Bedroom + Balcony',
+  'A2-2': { beds: 1, baths: 1, label: '1 Bedroom + Balcony',
     hotspots: [
-      { room: 'balcony', u: 0.76, v: 0.07 }, { room: 'kitchen', u: 0.30, v: 0.27 },
+      { room: 'kitchen', u: 0.30, v: 0.27 },
       { room: 'living', u: 0.64, v: 0.33 }, { room: 'bedroom', u: 0.60, v: 0.64 },
       { room: 'bathroom', u: 0.26, v: 0.66 } ] },
-  'A3-2': { beds: 1, baths: 1, sqft: 768, price: 2727, label: '1 Bedroom',
+  'A3-2': { beds: 1, baths: 1, label: '1 Bedroom',
     hotspots: [
       { room: 'living', u: 0.30, v: 0.24 }, { room: 'bedroom', u: 0.72, v: 0.24 },
       { room: 'kitchen', u: 0.26, v: 0.60 }, { room: 'bathroom', u: 0.66, v: 0.76 } ] },
-  'B6-1': { beds: 2, baths: 2, sqft: 1045, price: 3950, label: '2 Bedroom',
+  'B6-1': { beds: 2, baths: 2, label: '2 Bedroom',
     hotspots: [
       { room: 'bedroom', u: 0.32, v: 0.18 }, { room: 'bedroom2', u: 0.64, v: 0.18 },
       { room: 'bathroom', u: 0.62, v: 0.48 }, { room: 'kitchen', u: 0.40, v: 0.60 },
       { room: 'living', u: 0.62, v: 0.82 } ] },
 };
 
+// Photos of The 900 already used in the site gallery
 export const ROOMS = {
-  living:   { name: 'Living & Kitchen', img: 'assets/interiors/living_kitchen.jpg', pos: '50% 50%' },
-  kitchen:  { name: 'Chef’s Kitchen',   img: 'assets/interiors/living_kitchen.jpg', pos: '78% 55%' },
-  bedroom:  { name: 'Primary Bedroom',  img: 'assets/interiors/bedroom.jpg',        pos: '50% 50%' },
-  bedroom2: { name: 'Second Bedroom',   img: 'assets/interiors/bedroom.jpg',        pos: '30% 50%' },
-  bathroom: { name: 'Spa Bathroom',     img: 'assets/interiors/bathroom.jpg',       pos: '50% 50%' },
-  balcony:  { name: 'Private Balcony',  img: 'assets/interiors/balcony_view.jpg',   pos: '50% 50%' },
+  living:   { name: 'Living Room', img: '/gallary/living%20room.webp' },
+  kitchen:  { name: 'Kitchen',     img: '/gallary/kitchen.webp' },
+  bedroom:  { name: 'Bedroom',     img: '/gallary/bedroom.webp' },
+  bedroom2: { name: 'Second Bedroom', img: '/gallary/bedroom.webp' },
+  bathroom: { name: 'Bathroom',    img: '/gallary/bathrrom.webp' },
 };
 
 // Two floor-plate layouts traced from the screenshots
@@ -106,16 +99,13 @@ export const LAYOUTS = {
   },
 };
 
-// Availability exactly as shown on the leasing-site screenshots
-// status: 'now' = Available Now (teal) · 'soon' = Coming Soon (coral)
+// Homes with a 3D floor plan to open. This is NOT live availability: that lives on /availability.
 export const FLOORS = [
-  { n: 6, layout: 'B', units: { '01': ['A2-1', 'now'], 11: ['A3-2', 'now'], 21: ['A5-4', 'now'], 24: ['A5-5', 'now'], 17: ['B6-1', 'soon'] } },
-  { n: 5, layout: 'B', units: { '02': ['A2-1', 'now'], 10: ['A3-2', 'now'], 18: ['A3-2', 'now'], 22: ['A2-2', 'now'], 31: ['B6-1', 'soon'], 32: ['A5-4', 'soon'] } },
-  { n: 4, layout: 'A', units: { 13: ['A5-1', 'now'], 24: ['A5-5', 'now'], 39: ['A3-2', 'soon'] } },
-  { n: 3, layout: 'A', units: { 37: ['S1-3', 'now'], 38: ['S1-3', 'soon'] } },
-  { n: 2, layout: 'A', units: { 15: ['A5-1', 'now'] } },
+  { n: 6, layout: 'B', units: { '01': ['A2-1', 'plan'], 11: ['A3-2', 'plan'], 21: ['A5-4', 'plan'], 24: ['A5-5', 'plan'], 17: ['B6-1', 'plan'] } },
+  { n: 5, layout: 'B', units: { '02': ['A2-1', 'plan'], 10: ['A3-2', 'plan'], 18: ['A3-2', 'plan'], 22: ['A2-2', 'plan'], 31: ['B6-1', 'plan'], 32: ['A5-4', 'plan'] } },
+  { n: 4, layout: 'A', units: { 13: ['A5-1', 'plan'], 24: ['A5-5', 'plan'], 39: ['A3-2', 'plan'] } },
+  { n: 3, layout: 'A', units: { 37: ['S1-3', 'plan'], 38: ['S1-3', 'plan'] } },
+  { n: 2, layout: 'A', units: { 15: ['A5-1', 'plan'] } },
 ];
 
-export const fmtPrice = (p) => '$' + p.toLocaleString('en-US');
 export const bedLabel = (p) => (p.beds === 0 ? 'Studio' : `${p.beds} Bed`) + ` · ${p.baths} Bath`;
-

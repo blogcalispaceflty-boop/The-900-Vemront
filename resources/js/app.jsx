@@ -1,15 +1,15 @@
 import '../css/app.css';
 // import './bootstrap';
 
-import { createInertiaApp } from '@inertiajs/react'; 
+import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = import.meta.env.VITE_APP_NAME || 'The 900';
 
 createInertiaApp({
     title: (title) => {
-        if (!title) return 'The 900 | Luxury Apartments in Koreatown, Los Angeles';
+        if (!title) return appName;
         return title.includes('The 900') ? title : `${title} - ${appName}`;
     },
     resolve: (name) =>
