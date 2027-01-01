@@ -1,0 +1,1 @@
+import"./rolldown-runtime-QTnfLwEv.js";import{l as e,n as t}from"./app-D1XtaUC5.js";import{t as n}from"./AuthenticatedLayout-BcC06-u3.js";import r from"./Form-C3PguVsB.js";e();var i=t();function a({jobDescription:e}){return(0,i.jsx)(n,{children:(0,i.jsx)(r,{jobDescription:e,isEdit:!0})})}export{a as default};

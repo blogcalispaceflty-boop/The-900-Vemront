@@ -1,8 +1,8 @@
 import React from "react";
 import { Link } from "@inertiajs/react";
-import { ArrowRight, Play } from "lucide-react";
+import { ArrowRight, Box, Play } from "lucide-react";
 
-const HeroContent = () => {
+const HeroContent = ({ onExplore, onNear, onAway, loading }) => {
     return (
         <div className="max-w-[660px] w-full z-12 animate-fade-in-up flex flex-col justify-start mt-1 sm:mt-2.5 md:mt-4 lg:mt-8 xl:mt-10">
             {/* Modern Tagline Badge */}
@@ -14,7 +14,7 @@ const HeroContent = () => {
             </div>
 
             {/* Main Headline */}
-            <h1 className="font-montserrat text-[26px] xs:text-[29px] sm:text-[36px] md:text-[44px] lg:text-[3.2rem] xl:text-[3.4rem] font-extrabold leading-[1.12] tracking-tight text-white mb-1.5 sm:mb-2.5 md:mb-3 drop-shadow-[0_8px_30px_rgba(0,0,0,0.95)]">
+            <h1 className="font-montserrat text-[26px] xs:text-[29px] sm:text-[36px] md:text-[44px] lg:text-[3.2rem] xl:text-[3.4rem] font-extrabold [text-wrap:balance] leading-[1.12] tracking-tight text-white mb-1.5 sm:mb-2.5 md:mb-3 drop-shadow-[0_8px_30px_rgba(0,0,0,0.95)]">
                 Modern Luxury Koreatown Living,
                 <span className="font-cormorant italic font-normal text-[32px] xs:text-[37px] sm:text-[44px] md:text-[50px] lg:text-[4.2rem] xl:text-[4.4rem] leading-[1.04] block mt-0.5 sm:mt-1.5 text-[#ffd9c7] drop-shadow-[0_4px_18px_rgba(0,0,0,0.95)]">
                     Available Now
@@ -56,6 +56,27 @@ const HeroContent = () => {
                     <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-[#c77950] text-[#c77950]" />
                     <span>VIRTUAL TOUR</span>
                 </Link>
+
+                {/* Opens the interactive 3D building */}
+                {onExplore && (
+                    <button
+                        type="button"
+                        onClick={onExplore}
+                        onPointerEnter={onNear}
+                        onPointerLeave={onAway}
+                        onFocus={onNear}
+                        disabled={loading}
+                        aria-busy={loading}
+                        className="inline-flex items-center gap-1.5 sm:gap-2 justify-center
+                         bg-[#111726]/80 hover:bg-[#111726] text-white text-[11px] xs:text-xs sm:text-[13px] font-bold tracking-wider uppercase
+                         px-4 sm:px-5 py-2 sm:py-2.5 md:py-3 rounded-full border border-[#c77950] hover:border-[#ffd9c7]
+                         shadow-[0_4px_18px_rgba(0,0,0,0.3)] disabled:cursor-wait
+                         transition-all duration-300 hover:-translate-y-0.5 h-[38px] sm:h-[42px] md:h-[44px] w-auto"
+                    >
+                        <Box className={`w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#e3b8a3] ${loading ? "animate-spin" : ""}`} />
+                        <span>{loading ? "OPENING 3D" : "EXPLORE IN 3D"}</span>
+                    </button>
+                )}
             </div>
         </div>
     );

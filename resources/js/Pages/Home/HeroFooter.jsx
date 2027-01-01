@@ -12,7 +12,7 @@ const HeroFooter = () => {
                        overflow-x-auto no-scrollbar select-none">
       {/* Item 1: Beds */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#c77950]/10 flex items-center justify-center shrink-0">
+        <div className="max-sm:hidden w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#c77950]/10 flex items-center justify-center shrink-0">
           <Building2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#c77950]" />
         </div>
         <span className="font-montserrat text-[11px] xs:text-xs sm:text-[13px] md:text-[13.5px] font-bold text-[#1a1f2c] tracking-tight sm:tracking-wide whitespace-nowrap">
@@ -25,7 +25,7 @@ const HeroFooter = () => {
 
       {/* Item 2: Sq Ft */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#c77950]/10 flex items-center justify-center shrink-0">
+        <div className="max-sm:hidden w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#c77950]/10 flex items-center justify-center shrink-0">
           <Maximize2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#c77950]" />
         </div>
         <span className="font-montserrat text-[11px] xs:text-xs sm:text-[13px] md:text-[13.5px] font-bold text-[#1a1f2c] tracking-tight sm:tracking-wide whitespace-nowrap">
@@ -38,7 +38,7 @@ const HeroFooter = () => {
 
       {/* Item 3: Walk Score */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#c77950]/10 flex items-center justify-center shrink-0">
+        <div className="max-sm:hidden w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#c77950]/10 flex items-center justify-center shrink-0">
           <Footprints className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#c77950]" />
         </div>
         <span className="font-montserrat text-[11px] xs:text-xs sm:text-[13px] md:text-[13.5px] font-bold text-[#1a1f2c] tracking-tight sm:tracking-wide whitespace-nowrap">
